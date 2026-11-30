@@ -12,6 +12,21 @@ on:
       architecture:
         required: true
         type: string
+      allow_offline:
+        description: '是否支持离线账户（默认支持）'
+        required: false
+        type: boolean
+        default: true
+      version:
+        description: '要写入 metadata.json 的版本号，留空则不修改'
+        required: false
+        type: string
+        default: ''
+      version_code:
+        description: '要写入 metadata.json 的版本代码，0 表示不修改'
+        required: false
+        type: string
+        default: '0'
 
 jobs:
   build:
@@ -28,6 +43,35 @@ jobs:
         run: |
           describe=`git describe --tags --always`
           echo "describe=$describe" >> $GITHUB_ENV
+
+      - name: Apply version to metadata
+        if: inputs.version != ''
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+
+          base="$RELEASE_VERSION"
+          suffix=""
+          if [[ "$base" == *-* ]]; then
+            suffix="${base#*-}"
+            base="${base%%-*}"
+          fi
+
+          metadata="Plain Craft Launcher 2/metadata.json"
+          tmp="$(mktemp)"
+          jq --arg base "$base" --arg suffix "$suffix" \
+            '.version.base = $base | .version.suffix = $suffix' "$metadata" > "$tmp"
+          mv "$tmp" "$metadata"
+
+          if [[ "$RELEASE_VERSION_CODE" =~ ^[0-9]+$ ]] && [[ "$RELEASE_VERSION_CODE" != "0" ]]; then
+            tmp="$(mktemp)"
+            jq --argjson code "$RELEASE_VERSION_CODE" '.version.code = $code' "$metadata" > "$tmp"
+            mv "$tmp" "$metadata"
+          fi
+
+          echo "Applied version: $(jq -c '.version' "$metadata")"
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -48,6 +92,7 @@ jobs:
         run: |
           dotnet publish "Plain Craft Launcher 2/Plain Craft Launcher 2.csproj" \
           -p:Configuration=${{ inputs.configuration }} -p:Platform=${{ inputs.architecture }} \
+          -p:AllowOffline=${{ inputs.allow_offline }} \
           -p:DeleteExistingFiles=true -o ./artifact --no-self-contained
 
       - name: Upload the Build Artifact

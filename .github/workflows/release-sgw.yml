@@ -1,0 +1,105 @@
+name: Release (SGW)
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号，例如 2.15.2 或 2.15.2-sgw.1（会写入 metadata.json 并作为 tag）'
+        required: true
+        type: string
+      version_code:
+        description: '版本代码（整数，0 表示沿用 metadata.json 中的值）'
+        required: false
+        default: '0'
+        type: string
+      configuration:
+        description: '构建配置（Beta 会标记为预发布）'
+        required: true
+        default: Release
+        type: choice
+        options:
+          - Release
+          - Beta
+      allow_offline:
+        description: '支持离线账户（无正版也可添加离线账户并启动）；关闭后不提供离线入口'
+        required: true
+        default: true
+        type: boolean
+      draft:
+        description: '以草稿形式创建 Release（默认直接发布）'
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - architecture: x64
+          - architecture: ARM64
+      fail-fast: false
+
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      configuration: ${{ inputs.configuration }}
+      architecture: ${{ matrix.architecture }}
+      allow_offline: ${{ inputs.allow_offline }}
+      version: ${{ inputs.version }}
+      version_code: ${{ inputs.version_code }}
+    secrets: inherit
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download x64 artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: PCL2_CE_${{ inputs.configuration }}_x64
+          path: artifact/x64
+
+      - name: Download ARM64 artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: PCL2_CE_${{ inputs.configuration }}_ARM64
+          path: artifact/ARM64
+
+      - name: Prepare release assets
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          ALLOW_OFFLINE: ${{ inputs.allow_offline }}
+        run: |
+          set -euo pipefail
+
+          suffix=""
+          if [[ "$ALLOW_OFFLINE" != "true" ]]; then
+            suffix="-NoOffline"
+          fi
+
+          mkdir -p release
+          for arch in x64 ARM64; do
+            cp "artifact/${arch}/Plain Craft Launcher 2.exe" \
+              "release/PCL2_CE_SGW_${RELEASE_VERSION}_${arch}${suffix}.exe"
+          done
+
+          cd release
+          sha256sum ./*.exe > SHA256SUMS.txt
+          ls -lh
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          tag_name: v${{ inputs.version }}
+          name: PCL CE SGW ${{ inputs.version }}${{ inputs.allow_offline == false && ' (No Offline)' || '' }}
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.configuration == 'Beta' }}
+          generate_release_notes: true
+          files: |
+            release/*.exe
+            release/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

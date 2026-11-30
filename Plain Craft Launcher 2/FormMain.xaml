@@ -162,6 +162,10 @@
                                                  Check="BtnTitleSelect_Click"
                                                  LogoScale="0.9" TextColorResource="ColorBrushTabDownloadUnselected" CheckedTextColorResource="ColorBrushTabDownload"
                                                  SvgIcon="lucide/download" />
+                            <local:MyRadioButton x:Name="BtnTitleSelectMultiplayer" Text="{DynamicResource Main.Tab.Multiplayer}" Tag="4" Margin="5,0" Padding="2,0"
+                                                 Check="BtnTitleSelect_Click"
+                                                 LogoScale="0.9" TextColorResource="ColorBrushTabToolsUnselected" CheckedTextColorResource="ColorBrushTabTools"
+                                                 SvgIcon="lucide/wifi" />
                             <local:MyRadioButton x:Name="BtnTitleSelect2" Text="{DynamicResource Main.Tab.Settings}" Tag="2" Margin="5,0" Padding="2,0"
                                                  Check="BtnTitleSelect_Click"
                                                  LogoScale="1.1" TextColorResource="ColorBrushTabSettingsUnselected" CheckedTextColorResource="ColorBrushTabSettings"
@@ -169,7 +173,7 @@
                             <local:MyRadioButton x:Name="BtnTitleSelect3" Text="{DynamicResource Main.Tab.Tools}" Tag="3" Margin="5,0" Padding="2,0"
                                                  Check="BtnTitleSelect_Click"
                                                  LogoScale="1" TextColorResource="ColorBrushTabToolsUnselected" CheckedTextColorResource="ColorBrushTabTools"
-                                                 SvgIcon="lucide/wrench" />
+                                                 SvgIcon="lucide/grid-2x2" />
                         </StackPanel>
                     </Grid>
                     <Grid x:Name="PanTitleInner" Visibility="Collapsed" Margin="-16,0,0,0" Opacity="0"

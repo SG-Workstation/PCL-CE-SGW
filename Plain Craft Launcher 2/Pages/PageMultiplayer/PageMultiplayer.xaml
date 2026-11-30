@@ -1,0 +1,42 @@
+<local:MyPageRight x:Class="PCL.PageMultiplayer"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL"
+                   PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="{DynamicResource Tools.Multiplayer.Title}">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="{DynamicResource Tools.Multiplayer.Description}" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" TextAlignment="Center" Opacity="0.8" />
+                    <local:MyButton x:Name="BtnAction" MinWidth="240" Height="46" HorizontalAlignment="Center"
+                                    Margin="0,25,0,0" Padding="20,0"
+                                    Text="{DynamicResource Tools.Multiplayer.Start}" ColorType="Highlight"
+                                    Click="BtnAction_Click" />
+                    <TextBlock x:Name="LabState" HorizontalAlignment="Center" Margin="0,14,0,0"
+                               Opacity="0.6" Text="{DynamicResource Tools.Multiplayer.Status.NotStarted}" />
+
+                    <StackPanel x:Name="PanAddress" Visibility="Collapsed" HorizontalAlignment="Center"
+                                Margin="0,18,0,0">
+                        <TextBlock Text="{DynamicResource Tools.Multiplayer.Address}" Opacity="0.6"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock x:Name="LabAddress" HorizontalAlignment="Center" Margin="0,4,0,0"
+                                   FontSize="15" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                            <local:MyButton x:Name="BtnCopyAddress" MinWidth="110" Padding="13,0"
+                                            Text="{DynamicResource Tools.Multiplayer.Copy}"
+                                            Click="BtnCopyAddress_Click" />
+                            <local:MyButton x:Name="BtnOpenPage" MinWidth="110" Margin="12,0,0,0" Padding="13,0"
+                                            Text="{DynamicResource Tools.Multiplayer.OpenPage}"
+                                            Click="BtnOpenPage_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{DynamicResource Tools.Multiplayer.Notice}" HorizontalAlignment="Center"
+                               Margin="0,20,0,0" Opacity="0.45" FontSize="12" TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

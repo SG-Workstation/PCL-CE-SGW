@@ -1342,9 +1342,14 @@ public partial class FormMain
         Download = 1,
 
         /// <summary>
-        ///     联机。
+        ///     更多（工具）。
         /// </summary>
         Tools = 3,
+
+        /// <summary>
+        ///     联机。
+        /// </summary>
+        Multiplayer = 4,
 
         /// <summary>
         ///     设置。
@@ -1644,8 +1649,10 @@ public partial class FormMain
             // 切换到主页面
             PageChangeExit();
             isChangingPage = true; // 防止下面的勾选直接触发了 PageChangeActual
-            ((MyRadioButton)PanTitleSelect.Children[(int)stack.page]).SetChecked(true, true,
-                string.IsNullOrEmpty(PageNameGet(pageCurrent)));
+            // 顶部标签的顺序不再要求与 PageType 数值一致，统一按 Tag 查找
+            var titleButton = PanTitleSelect.Children.OfType<MyRadioButton>()
+                .FirstOrDefault(button => button.Tag is not null && ModBase.Val(button.Tag) == (double)stack.page);
+            titleButton?.SetChecked(true, true, string.IsNullOrEmpty(PageNameGet(pageCurrent)));
             isChangingPage = false;
             switch (stack.page)
             {
@@ -1830,11 +1837,17 @@ public partial class FormMain
                         PageChangeAnim(ModMain.frmDownloadLeft, (FrameworkElement)ModMain.frmDownloadLeft.PageGet(subType));
                         break;
                     }
-                case PageType.Tools: // 联机
+                case PageType.Tools: // 更多
                     {
                         ModMain.frmToolsLeft ??= new PageToolsLeft();
                         subType = ModMain.frmToolsLeft.pageID;
                         PageChangeAnim(ModMain.frmToolsLeft, (FrameworkElement)ModMain.frmToolsLeft.PageGet(subType));
+                        break;
+                    }
+                case PageType.Multiplayer: // 联机
+                    {
+                        ModMain.frmMultiplayer ??= new PageMultiplayer();
+                        PageChangeAnim(new MyPageLeft(), ModMain.frmMultiplayer);
                         break;
                     }
                 case PageType.Setup: // 设置

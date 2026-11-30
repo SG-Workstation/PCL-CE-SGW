@@ -32,10 +32,9 @@ public partial class PageToolsLeft
         isLoad = true;
         // 刷新子页面隐藏情况
         PageSetupUI.HiddenRefresh();
-        // 选择第一个未被禁用的子页面
+        // 只有一个子页面，直接选中
         if (isPageSwitched) 
             return;
-        var hideCfg = Config.Preference.Hide;
         ItemTest.SetChecked(true, false, false);
     }
 

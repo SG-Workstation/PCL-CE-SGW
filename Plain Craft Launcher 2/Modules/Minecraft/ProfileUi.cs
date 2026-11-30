@@ -203,7 +203,11 @@ public static class ProfileUi
         {
             0 => ModLaunch.McLoginType.Ms,
             1 => ModLaunch.McLoginType.Auth,
+#if DISABLE_OFFLINE
+            _ => ModLaunch.McLoginType.Ms
+#else
             _ => ModLaunch.McLoginType.Legacy
+#endif
         };
         if (type == ModLaunch.McLoginType.Auth)
         {
@@ -222,13 +226,30 @@ public static class ProfileUi
         ModBase.RunInUi(() => ModMain.frmLaunchLeft.RefreshPage(true, type));
     }
 
-    private static List<IMyRadio> _GetAvailableProfileSelection(bool includeOthers) => includeOthers
-        ? [
-            new MyListItem { Title = Lang.Text("Launch.Account.Type.Microsoft"), Type = MyListItem.CheckType.RadioBox, SvgIcon = "lucide/shield-check" },
-            new MyListItem { Title = Lang.Text("Launch.Account.Type.ThirdParty"), Type = MyListItem.CheckType.RadioBox, SvgIcon = "lucide/network" },
-            new MyListItem { Title = Lang.Text("Launch.Account.Type.Offline"), Type = MyListItem.CheckType.RadioBox, SvgIcon = "lucide/link-2-off" }
-        ]
-        : [new MyListItem { Title = Lang.Text("Launch.Account.Type.Microsoft"), Type = MyListItem.CheckType.RadioBox, SvgIcon = "lucide/shield-check" }];
+    private static List<IMyRadio> _GetAvailableProfileSelection(bool includeOthers)
+    {
+        var list = new List<IMyRadio>
+        {
+            new MyListItem { Title = Lang.Text("Launch.Account.Type.Microsoft"), Type = MyListItem.CheckType.RadioBox, SvgIcon = "lucide/shield-check" }
+        };
+        if (!includeOthers) return list;
+
+        list.Add(new MyListItem
+        {
+            Title = Lang.Text("Launch.Account.Type.ThirdParty"),
+            Type = MyListItem.CheckType.RadioBox,
+            SvgIcon = "lucide/network"
+        });
+#if !DISABLE_OFFLINE
+        list.Add(new MyListItem
+        {
+            Title = Lang.Text("Launch.Account.Type.Offline"),
+            Type = MyListItem.CheckType.RadioBox,
+            SvgIcon = "lucide/link-2-off"
+        });
+#endif
+        return list;
+    }
 
     public static void EditProfileId()
     {

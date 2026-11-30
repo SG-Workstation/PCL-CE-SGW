@@ -65,6 +65,10 @@
         <Optimize>true</Optimize>
         <DefineConstants>BETA</DefineConstants>
     </PropertyGroup>
+    <!-- 发行开关：AllowOffline=false 时移除离线账户入口与启动能力（默认保留） -->
+    <PropertyGroup Condition="'$(AllowOffline)' == 'false'">
+        <DefineConstants>$(DefineConstants);DISABLE_OFFLINE</DefineConstants>
+    </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Dapper" Version="2.1.79" />
         <PackageReference Include="DotNet.Glob" Version="3.1.3" />

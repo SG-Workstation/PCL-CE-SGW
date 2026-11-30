@@ -1137,12 +1137,9 @@ public partial class PageSetupUI
                 ModMain.frmToolsLeft.TextToolsCategory.Visibility = isToolsVisible ? Visibility.Visible : Visibility.Collapsed;
                 if (isToolsVisible) ModMain.frmToolsLeft.TextToolsCategory.Opacity = 0.6;
 
-                // 统计工具页可用项数量
-                var toolsCount = 0;
-                if (!conf.ToolsTest)
-                    toolsCount += 1;
+                // 只有一个子页面：仅当它被隐藏时才折叠左栏，否则保留入口
                 ModMain.frmToolsLeft.PanItem.Visibility =
-                    toolsCount < 2 && !HiddenForceShow ? Visibility.Collapsed : Visibility.Visible;
+                    !isToolsVisible && !HiddenForceShow ? Visibility.Collapsed : Visibility.Visible;
             }
 
             // 其他入口刷新

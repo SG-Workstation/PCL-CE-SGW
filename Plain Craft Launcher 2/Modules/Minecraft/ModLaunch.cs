@@ -62,6 +62,12 @@ public static class ModLaunch
         {
             checkResult = Lang.Text("Minecraft.Launch.Precheck.NoProfile");
         }
+#if DISABLE_OFFLINE
+        else if (selectedProfile.ProfileType == ProfileType.Offline)
+        {
+            checkResult = Lang.Text("Launch.Account.Offline.Disabled");
+        }
+#endif
         else if (ModInstanceList.McMcInstanceSelected.Info.HasLabyMod ||
                  Config.InstanceAuth.LoginRequirementSolution[ModInstanceList.McMcInstanceSelected?.PathInstance] == 1) // 要求正版验证
         {

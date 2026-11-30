@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -798,6 +798,13 @@ public partial class PageLaunchLeft
         var type = default(PageType);
         if (targetLoginType != default)
         {
+#if DISABLE_OFFLINE
+            if (targetLoginType == ModLaunch.McLoginType.Legacy)
+            {
+                HintService.Hint(Lang.Text("Launch.Account.Offline.Disabled"), HintType.Error);
+                return;
+            }
+#endif
             if (targetLoginType == ModLaunch.McLoginType.Ms)
                 type = PageType.Ms;
             if (targetLoginType == ModLaunch.McLoginType.Auth)
